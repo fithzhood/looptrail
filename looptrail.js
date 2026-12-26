@@ -367,15 +367,21 @@ const CAST = {
     </g>`,
 };
 
+//[metti] const drawn = name => CAST[name]();
+let ladies = false; /*[riga]*/
+const drawn = name => (ladies && LADIES[name] || CAST[name])(); /*[riga]*/
+
 // the whole figure, standing on its own shadow
 const figure = (name, cls) =>
   `<svg class="fig f-${name}${cls ? ' ' + cls : ''}" viewBox="0 0 100 120" aria-hidden="true">` +
   `<ellipse class="ground" cx="50" cy="112" rx="31" ry="6" fill="#2a1a08" opacity=".28"/>` +
-  `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${CAST[name]()}</g></svg>`;
+  `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${drawn(name)}</g></svg>`;
+//[metti] const bust = name => name === 'leech' ? '4 36 92 80' : '6 -5 88 88';
+const bust = name => name === 'leech' && !ladies ? '4 36 92 80' : '6 -5 88 88'; /*[riga]*/
 // head and shoulders in a medallion, for panels and notices
 const portrait = name =>
-  `<span class="portrait p-${name}"><svg viewBox="${name === 'leech' ? '4 36 92 80' : '6 -5 88 88'}" aria-hidden="true">` +
-  `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${CAST[name]()}</g></svg></span>`;
+  `<span class="portrait p-${name}"><svg viewBox="${bust(name)}" aria-hidden="true">` +
+  `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${drawn(name)}</g></svg></span>`;
 
 // ---------- the things ----------
 // Same pen as the cast, on a 64x64 sheet: tiles, relics, cards and coins.
@@ -467,7 +473,201 @@ const inkSvg = (box, cls, body) =>
   `<svg class="${cls}" viewBox="${box}" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
 const icon = (name, cls) => THINGS[name] ? inkSvg('0 0 64 64', 'ico' + (cls ? ' ' + cls : ''), THINGS[name]) : '';
 // a face small enough to sit in a line of text
-const mini = name => inkSvg('24 2 56 62', 'ico inline', CAST[name]());
+const mini = name => inkSvg('24 2 56 62', 'ico inline', drawn(name));
+
+/*[via]*/
+// ---------- the other cast (hidden mode) ----------
+// The same trades, all of them held by women. The traveller stays as drawn.
+const LIP = '#c23f58';
+const ladyFace = (x = 47, y = 43, skin = SKIN) => `
+  ${head(skin)}${blush(x - 6, y + 8, 26)}${eyes(x, y, 14, 3)}
+  ${line(`M${x - 3} ${y - 3}l-3.5-2.5M${x + 17} ${y - 3}l3.5-2.5`, 2.2)}
+  ${line(`M${x - 3} ${y - 9}q3-2 6-.5M${x + 11} ${y - 9.5}q3-1.5 6 .5`, 1.8)}
+  <path d="M${x + 3} ${y + 11}q4-2.5 8 0-4 5-8 0z" fill="${LIP}" stroke-width="1.4"/>`;
+// hair falling behind the shoulders
+const mane = (col, dark) =>
+  `<path d="M28 38Q20 62 27 82q8 5 14-1h20q7 6 13 0 6-20-1-44z" fill="${col}"/>${line('M31 58q-2 12 1 20M70 58q2 11 0 20', 2, dark)}`;
+
+const LADIES = {
+  merchant: () => `
+    <g class="torso">
+      <rect x="6" y="40" width="33" height="48" rx="8" fill="#a8713a"/>${line('M7 62h26M22 42v44', 2)}
+      <rect x="1" y="28" width="38" height="14" rx="7" fill="#c84f42"/><circle cx="8" cy="35" r="3.6" fill="#f7dfa8" stroke-width="2"/>
+      ${mane('#8a4a26', '#5e2f16')}
+      <path d="M38 62q12-5 24 0l4 20 12 28q-28 6-56 0l12-28z" fill="#8252a8"/>${tone('M38 62q3-1 6-2-6 20-8 51l-14-1 12-28z', .22)}
+      <path d="M25 103q26 5 50 0l3 7q-28 6-56 0z" fill="#e9b83a" stroke-width="2"/>
+      <path d="M42 61q8 5 16 0l2 20q-10 3-20 0z" fill="#f6e3b4" stroke-width="2"/>
+      <path d="M34 80q16 5 32 0l2 7q-18 6-36 0z" fill="#e9b83a" stroke-width="2.4"/>
+      <g class="arm-b">${limb('M39 68q-10 6-9 17', '#6d4390')}${hand(30, 87)}</g>
+      <g class="head">${ladyFace()}
+        <path d="M29 44q-2-14 6-18l30 1q8 4 6 18-5-3-8-11-14 6-24 0-3 7-10 10z" fill="#8a4a26"/>
+        <path d="M24 30Q10 26 13 14 24-1 52 5q25 5 25 24-26-10-53 1z" fill="#8252a8"/>${tone('M24 30Q10 26 13 14 20 5 32 4 22 14 34 27z', .25)}
+        <path d="M24 34q26-12 54-1l0-8q-28-11-55 1z" fill="#e9b83a"/><path d="M17 13Q4 10 3 1q14-2 21 8z" fill="#4aa7a0"/>
+      </g>
+      <g class="arm-f">${limb('M62 68q12 6 17-6', '#8252a8')}${hand(80, 61)}<circle class="coin" cx="84" cy="48" r="9.5" fill="${GOLD}"/><circle cx="84" cy="48" r="5.5" fill="none" stroke="#b9831b" stroke-width="2"/></g>
+    </g>`,
+
+  thief: () => `
+    ${leg('b', 36, '#2f3540', '#22262e')}${leg('f', 52, '#3a414e', '#2a2f39')}
+    <g class="torso">
+      <g class="sack"><path d="M27 52q-22 6-25 26 1 19 21 18 20-1 19-21-3-14-15-23z" fill="#cda56a"/>${tone('M20 56q-16 8-18 23 1 18 20 17-16-11-2-40z', .2)}
+        <path d="M22 54l3-10 9 3-3 9z" fill="#cda56a"/>${line('M20 55q7 3 13 1', 2.6, '#7a4a22')}
+        <g class="loot-peek"><circle cx="22" cy="43" r="6" fill="${GOLD}" stroke-width="2.2"/><circle cx="32" cy="41" r="6" fill="${GOLD}" stroke-width="2.2"/></g></g>
+      <path d="M68 30q22 2 20 26-1 16-12 22 0-14-4-22-6-10-6-20z" fill="#2b2630"/>${line('M76 38q6 12 3 26', 2, '#5a5266')}
+      <path d="M38 62q12-5 24 0l4 32q-16 6-32 0z" fill="#f1e6cf"/>
+      <g stroke="none" fill="#3a414e"><path d="M36.7 68q14 5 26.5 0l.7 6q-14 5-28 0z"/><path d="M35.5 80q15 5 29.5 0l.8 6q-15 5-31 0z"/></g>
+      <path d="M38 62q12-5 24 0l4 32q-16 6-32 0z" fill="none"/>
+      <path d="M36 60q14 8 28 0l2 7q-16 8-32 0z" fill="#d24a35"/>
+      <g class="arm-b">${limb('M40 69q-8 0-10-10', '#d8ccb2')}${hand(29, 59, '#2a2f39')}</g>
+      <g class="head">
+        <path d="M29 40q-3 16 5 22l5-10z" fill="#2b2630"/>${ladyFace(47, 43)}
+        <path d="M29 38q14-7 43-3l0 13q-9 5-18 1-13 5-24 0z" fill="#22262e" stroke-width="2"/>
+        <g class="eyes" stroke="none"><ellipse cx="47" cy="43" rx="5" ry="4.2" fill="#fff"/><ellipse cx="62" cy="42.5" rx="5" ry="4.2" fill="#fff"/><circle cx="48.5" cy="43.5" r="2.5" fill="${INK}"/><circle cx="63.5" cy="43" r="2.5" fill="${INK}"/></g>
+        ${line('M42 40l-4-3M67 39l4-3', 2.2, '#fff')}
+        <path d="M27 41Q22 12 50 11q26 1 22 28-6-4-10-13-14 4-22 2-4 9-13 13z" fill="#2b2630"/>${line('M38 18q8-4 17-2', 2.4, '#5a5266')}
+        <path d="M66 26q8-3 10 5-5 5-10 2z" fill="#d24a35" stroke-width="2.2"/>
+      </g>
+      <g class="arm-f">${limb('M62 69q11 5 15-4', '#f1e6cf')}${hand(79, 63, '#2a2f39')}</g>
+    </g>`,
+
+  assassin: () => `
+    ${leg('b', 36, '#2a1016', '#17090c')}${leg('f', 52, '#33141b', '#1f0c10')}
+    <g class="torso">
+      <path class="cape" d="M37 58Q22 76 15 103l10-3 6 7 8-6 11 6 11-6 8 6 6-7 10 3Q78 76 63 58z" fill="#6e1220"/>${tone('M37 58Q22 76 15 103l10-3 6 7Q31 78 44 58z', .3)}
+      <path d="M39 62q11-5 22 0l5 30q-16 6-32 0z" fill="#2e1219"/>${line('M39 66l24 22M61 66L37 88', 3, '#8d5a34')}
+      <path d="M34 84q16 6 32 0l.8 6q-16 6-33 0z" fill="#8d5a34" stroke-width="2"/><circle cx="50" cy="89" r="4" fill="#d9c27a" stroke-width="2"/>
+      <g class="arm-b"><path d="M20 73L6 58l1-5 6 1 13 14z" fill="#dfe6ea" stroke-width="2.2"/>${line('M17 77l10-10', 4.5)}${limb('M39 68q-8 11-15 7', '#6e1220')}${hand(24, 74, '#2a1016')}</g>
+      <g class="head">
+        <path d="M50 1Q24 13 25 44q1 16 13 22 13 5 26 0 11-7 11-23Q76 13 50 1z" fill="#a31d2e"/>${tone('M50 1Q24 13 25 44q1 16 13 22-9-32 12-65z', .28)}
+        <path d="M54 17q-20 5-19 27 2 14 18 16 16-2 17-16 0-22-16-27z" fill="${SKIN}"/>
+        ${eyes(46, 42, 14, 3)}${line('M43 39l-3-2.5M63 39l3-2.5M43 34l7 2M57 36l7-2', 2.2)}
+        <path d="M54 17q-20 5-19 27 5-4 7-13 7 1 12-6 5 7 10 6 2 8 6 13 0-22-16-27z" fill="#e9e4ea"/>
+        <path d="M37 48q16 6 32 0-1 12-16 14-14-2-16-14z" fill="#5c0f1b" stroke-width="2"/>
+        <path d="M36 54q-6 12 0 25 6-4 6-18zM69 54q7 12 1 25-6-4-6-18z" fill="#e9e4ea" stroke-width="2.4"/>
+      </g>
+      <g class="arm-f"><path d="M82 70l13-17-1-5-6 2-11 16z" fill="#f2f6f8" stroke-width="2.2"/>${line('M75 65l10 8', 4.5)}${limb('M62 68q9 9 15 5', '#8a1828')}${hand(79, 70, '#2a1016')}</g>
+    </g>`,
+
+  grinder: () => `
+    ${leg('b', 29, '#3f5f78', '#3e2c1c')}${leg('f', 45, '#4a6d88', '#4a3522')}
+    <g class="torso">
+      <path d="M32 63q12-6 25 0l7 32q-20 7-39 0z" fill="#f3ead2"/>
+      <path d="M35 66h20l7 31q-17 5-34 0z" fill="#9a5f30"/>${line('M33 82h23', 2)}
+      <g class="arm-b">${limb('M32 69q-9 8-4 17', SKIN)}${hand(29, 87)}</g>
+      <g class="head" transform="translate(-6 0)">
+        <circle cx="38" cy="12" r="10" fill="#d9632f"/>${line('M33 9q5-4 10 0', 2, '#a24018')}
+        ${ladyFace(48, 42)}
+        <path d="M28 46Q22 14 50 14q26 1 22 32-6-6-8-14-14 4-26 0-2 9-10 14z" fill="#d9632f"/>
+        <path d="M28 46q-2 10 3 16 5-4 3-15zM72 46q3 9-1 15-5-4-4-14z" fill="#d9632f" stroke-width="2.2"/>
+        <path d="M28 30q22-9 44 1l0 6q-22-9-44 0z" fill="#3f6f8f" stroke-width="2.2"/>
+      </g>
+      <path d="M62 112l10-26h12l10 26" fill="none" stroke-width="8"/><path d="M62 112l10-26h12l10 26" fill="none" stroke="#a8713a" stroke-width="3.6"/>
+      <g class="wheel"><circle cx="78" cy="84" r="17" fill="#a9b0b4"/><circle cx="78" cy="84" r="11" fill="#c6ccce" stroke-width="1.8"/>${line('M78 69v5M78 94v5M63 84h5M88 84h5', 2.4)}<circle cx="78" cy="84" r="3.5" fill="#6b4a2a" stroke-width="2"/></g>
+      <g class="arm-f"><path d="M74 66l21-14 2 5-20 13z" fill="#eef3f5" stroke-width="2.2"/>${limb('M56 69q8 6 15 0', SKIN)}${hand(73, 68)}</g>
+      <g class="sparks" stroke="none" fill="#ffc93c"><path d="M88 62l3-6 1 6 6 1-6 3z"/><path d="M96 74l2-4 1 4 3 1-4 2z"/><circle cx="85" cy="58" r="1.7"/></g>
+    </g>`,
+
+  sage: () => `
+    <g class="torso">
+      ${mane('#dcd6ea', '#a79dc0')}
+      <path d="M38 62q12-5 24 0l4 20 11 29q-27 6-54 0l11-29z" fill="#3f6fae"/>${tone('M38 62q3-1 6-2-7 22-8 53l-13-2 11-29z', .25)}
+      <path d="M26 103q25 6 49 0l2 8q-27 6-54 0z" fill="#e9c65a" stroke-width="2.2"/>
+      <path d="M34 81q16 5 32 0l1 5q-17 5-34 0z" fill="#e9c65a" stroke-width="2"/>
+      <g class="arm-b">${limb('M39 68q-11 8-11 20', '#355f96')}${hand(28, 90)}</g>
+      <g class="head">${ladyFace()}
+        <path d="M29 46q-2-12 4-17h35q6 5 4 17-6-4-9-11-14 4-24 0-3 8-10 11z" fill="#dcd6ea"/>
+        <path d="M22 34q29-12 57-1 2 5-3 5-26-8-51 1-5-1-3-5z" fill="#355f96"/>
+        <path d="M31 31Q38 8 61 2q-3 7-1 11 5 8 9 17-19-5-38 1z" fill="#4a7fc4"/>
+        <path d="M50 14l1.8 4 4.2.4-3.2 2.9 1 4.2-3.8-2.2-3.7 2.2 1-4.2-3.2-2.9 4.2-.4z" fill="#ffe08a" stroke="none"/>
+      </g>
+      <g class="arm-f">${limb('M62 68q9 10 15 7', '#3f6fae')}
+        <path d="M72 58h20v29H72z" fill="#fbf0cf"/>${line('M77 66h10M77 72h10M77 78h6', 2, '#a4823c')}<rect x="69" y="54" width="26" height="7" rx="3.5" fill="#e6cf97" stroke-width="2.2"/><rect x="69" y="84" width="26" height="7" rx="3.5" fill="#e6cf97" stroke-width="2.2"/>${hand(73, 74)}</g>
+    </g>`,
+
+  courier: () => `
+    ${leg('b', 36, '#4a5a6a', '#7a4a22')}${leg('f', 52, '#56687a', '#8f5a2c')}
+    <g class="torso">
+      ${mane('#f0c25a', '#b98a2c')}
+      <path d="M38 62q12-5 24 0l7 32q-19 7-38 0z" fill="#3c9a86"/>${tone('M38 62q3-1 6-2-8 17-6 36l-7-2z', .22)}
+      <path d="M44 60q6 6 13 0l2 6q-9 7-17 0z" fill="#fff6e0" stroke-width="2"/>
+      ${line('M39 64l27 24', 5)}${line('M39 64l27 24', 2.4, '#b5763a')}
+      <path d="M58 82h19v16H58z" fill="#b5763a"/><path d="M58 82h19l-9.5 9z" fill="#cf9150" stroke-width="2"/>
+      <g class="arm-b">${limb('M39 68q-10 5-11 16', '#2f7e6d')}${hand(28, 86)}</g>
+      <g class="head">${ladyFace()}
+        <path d="M29 46q-2-24 22-25 23 1 21 25-6-4-9-14-13 6-23 3-3 7-11 11z" fill="#f0c25a"/>
+        <path d="M27 28q0-20 24-20 22 1 22 18-22-6-46 2z" fill="#2f7e6d"/><path d="M60 25q17-2 22 6-11 3-21-1z" fill="#255f53"/><circle cx="45" cy="18" r="4" fill="${GOLD}" stroke-width="2"/>
+      </g>
+      <g class="arm-f">${limb('M62 68q9 5 14-4', '#3c9a86')}<path d="M69 44h25v17H69z" fill="#fffaf0"/>${line('M69 45l12.5 9L94 45', 2)}<circle cx="81.5" cy="54" r="3" fill="#d8413f" stroke-width="1.5"/>${hand(77, 62)}</g>
+    </g>`,
+
+  friar: () => `
+    <g class="torso">
+      <path d="M36 63q14-6 28 0l3 19 10 28q-27 7-54 0l10-28z" fill="#8a5c36"/>${tone('M36 63q4-2 7-3-9 24-8 53l-12-3 10-28z', .25)}
+      <path d="M32 83q17 6 35 0l1 5q-18 6-37 0z" fill="#f1e2bd" stroke-width="2"/>${line('M46 88v16M52 88v12', 3.6, '#f1e2bd')}
+      <g class="arm-b">${limb('M37 69q-10 8-9 18', '#744b2a')}${hand(28, 89)}</g>
+      <g class="head">
+        <path d="M50 8Q23 12 24 44q2 18 14 23 13 5 26 0 12-6 12-23Q77 12 50 8z" fill="#744b2a"/>
+        ${ladyFace(47, 44)}
+        <path d="M31 50q-3-24 20-26 21 2 19 25-6-4-9-13-10 6-22 5-2 6-8 9z" fill="#5a2f1a"/>
+        <path d="M50 8Q23 12 24 44q2 14 9 20-4-14-3-20 2-20 21-22 18 2 20 22 0 10-3 19 8-6 8-19Q77 12 50 8z" fill="#8a5c36"/>
+      </g>
+      <g class="arm-f">${limb('M63 69q11 3 18-4', '#8a5c36')}${hand(82, 62)}
+        <circle class="glow" cx="83" cy="82" r="17" fill="${GOLD}" stroke="none" opacity=".35"/>
+        ${line('M83 62v8', 2.6)}<path d="M75 72h16l2 20H73z" fill="#fff0a8"/><path class="flame" d="M83 76q6 6 0 13-6-7 0-13z" fill="#f0802c" stroke="none"/><path d="M73 72q10-8 20 0z" fill="#5c6a70" stroke-width="2.2"/><path d="M72 91h22v4H72z" fill="#5c6a70" stroke-width="2.2"/></g>
+    </g>`,
+
+  guard: () => `
+    ${leg('b', 35, '#8b979d', '#59646a')}${leg('f', 52, '#a3afb5', '#6b777d')}
+    <g class="torso">
+      <path d="M37 62q13-6 26 0l6 32q-19 7-38 0z" fill="#a3afb5"/>
+      <path d="M40 63q10-5 21 0l4 34q-15 5-29 0z" fill="#d9a62e"/><path d="M50 60.5q5 0 11 2.5l4 34q-7 2.5-15 2.5z" fill="#2f5f9a"/>
+      <path d="M32 83q18 6 36 0l1 6q-19 6-38 0z" fill="#5e3a1e" stroke-width="2"/>
+      <g class="arm-b">${limb('M39 69q-10 7-9 17', '#8b979d')}${hand(30, 88, '#6b777d')}</g>
+      <g class="head">${ladyFace(47, 44)}
+        <path d="M30 40q3-8 10-10h23q8 3 9 11-6-3-10-7-11 4-21 0-4 5-11 6z" fill="#f0d27a" stroke-width="2.4"/>
+        <path d="M31 46q-8 6-7 18 1 14 6 20 7-4 6-18-1-10-5-20z" fill="#f0d27a"/>${line('M25 60l9 3M26 69l9 2M27 77l7 1', 2, '#b98a2c')}<path d="M27 80h8v5h-8z" fill="#c8423a" stroke-width="2"/>
+        <path d="M26 41Q24 11 51 10q25 1 23 31l-6 0-1-9q-17-5-33 0l-2 11-6 0z" fill="#b9c4c9"/>${tone('M26 41Q24 11 51 10q-17 6-17 22l-2 11z', .22)}
+        <path d="M48 11q-8-9-18-5 0 8 12 9 14 3 20-4-6-4-14 0z" fill="#c8423a"/>
+      </g>
+      <g class="arm-f"><path d="M82 22v89" stroke-width="8" fill="none"/><path d="M82 23v87" stroke="#a8713a" stroke-width="3.6" fill="none"/><path d="M82 2l8 15-8 9-8-9z" fill="#eef3f5"/>${limb('M62 69q10 9 18 8', '#a3afb5')}${hand(82, 76, '#6b777d')}</g>
+    </g>`,
+
+  broker: () => `
+    ${leg('b', 38, '#39424a', '#1f2327')}${leg('f', 52, '#454f58', '#2a2f34')}
+    <g class="torso">
+      <path class="cape" d="M38 74Q24 92 22 107l17-6 9-17z" fill="#1d4a4a"/>
+      <path d="M38 62q12-5 24 0l6 32q-18 6-36 0z" fill="#2a6a68"/>${tone('M38 62q3-1 6-2-7 16-5 36l-7-2z', .25)}
+      <path d="M47 61q5 3 10 0l3 22-8 7-8-7z" fill="#f3ead2" stroke-width="2"/><path d="M52 64l-6-4v9zM52 64l6-4v9z" fill="#c8423a" stroke-width="1.8"/>
+      <circle cx="52" cy="77" r="1.5" fill="${INK}" stroke="none"/><circle cx="52" cy="83" r="1.5" fill="${INK}" stroke="none"/>
+      <g class="arm-b">${limb('M39 68q-11 6-6 17', '#1d4a4a')}${hand(34, 86, '#f3ead2')}</g>
+      <g class="head">
+        <path d="M28 34q-6 20 2 30 8 3 12-2h20q5 4 10 1 7-12 2-30z" fill="#3a2a3e"/>
+        ${ladyFace(47, 43)}<circle cx="61" cy="43" r="7.5" fill="#dff3f5" fill-opacity=".3" stroke="#c99a28" stroke-width="2.6"/>${line('M67 48q5 8 1 14', 1.6, '#c99a28')}
+        <path d="M29 52q-3-14 3-22h38q5 8 3 21-7-6-8-16-12 4-27 0-1 10-9 17z" fill="#3a2a3e"/>
+        <path d="M24 29q27-9 54-1 2 6-4 6-24-7-46 1-6 0-4-6z" fill="#20282d"/><path d="M34 27L32 5q19-5 38 0l-2 21q-17-4-34 1z" fill="#2f3a41"/><path d="M33.5 19q18-4 36-1l-1 8q-17-4-34 1z" fill="#c99a28" stroke-width="2"/>
+      </g>
+      <g class="arm-f">${limb('M62 68q8 11 16 8', '#2a6a68')}
+        <g class="glass"><path d="M75 52h18q0 11-7 15 7 4 7 15H75q0-11 7-15-7-4-7-15z" fill="#e4f5f6"/><path d="M78.5 58h11q-1 4-5.5 7-4.5-3-5.5-7zM77.5 80q2-6 6.5-7 4.5 1 6.5 7z" fill="#e9b83a" stroke="none"/><path d="M72 48h24v5H72zM72 81h24v5H72z" fill="#a8713a" stroke-width="2.2"/></g>${hand(77, 74, '#f3ead2')}</g>
+    </g>`,
+
+  // the nest's keeper: a vampire countess rather than a slug
+  leech: () => `
+    <g class="torso">
+      <path class="cape" d="M34 58Q18 78 13 106q37 9 74 0-5-28-21-48z" fill="#3a1a52"/>
+      <path d="M38 62q12-5 24 0l4 20 9 28q-25 5-50 0l9-28z" fill="#7d4fa6"/>${tone('M38 62q3-1 6-2-6 22-7 52l-12-2 9-28z', .25)}
+      <path d="M34 81q16 5 32 0l1 5q-17 5-34 0z" fill="#d8518f" stroke-width="2"/>
+      <path d="M35 64L22 44q-1 14 8 25zM65 64l13-20q1 14-8 25z" fill="#d8518f"/>
+      <g class="arm-b">${limb('M39 68q-11 7-9 17', '#6a3f92')}${hand(30, 87, '#ead9ea')}</g>
+      <g class="head">
+        <path d="M29 36q-6 18 0 28l8-4h26l8 4q7-12 2-28z" fill="#4b2a6b"/>
+        ${ladyFace(47, 43, '#ead9ea')}<path d="M51 55l1.5 4 1.5-3.5zM55 55.5l1.5 3.5 1.5-4z" fill="#fff" stroke-width=".9"/>
+        <path d="M28 47q-4-31 23-33 26 1 22 33-7-8-8-17-8-1-14-7-5 7-13 8-2 10-10 16z" fill="#6a3f92"/>${line('M38 21q6-4 12-3', 2.2, '#a47fc4')}
+        <path d="M44 14l3-8 4 5 4-5 3 8q-7 3-14 0z" fill="${GOLD}" stroke-width="2.2"/>
+      </g>
+      <g class="arm-f">${limb('M62 68q10 6 16-2', '#7d4fa6')}${hand(79, 64, '#ead9ea')}<path d="M74 45h12q0 10-5 12v6h-3v-6q-4-2-4-12z" fill="#d8415f" stroke-width="2.2"/></g>
+    </g>`,
+};
+/*[fine]*/
 
 // marks used inside messages, swapped for drawings wherever text reaches the screen
 const MARKS = {
@@ -2581,12 +2781,24 @@ async function eggLoadZip(file) {
   }
 }
 
+// everyone already on screen changes on the spot; the traveller has no other drawing
+function redrawPeople() {
+  renderMenu();
+  document.querySelectorAll('.npc').forEach(el => {
+    const name = Object.keys(LADIES).find(n => el.classList.contains(n));
+    if (name) el.querySelector('.fig').outerHTML = figure(name);
+  });
+  if (S && S.questOffer) $('quest-face').innerHTML = giverFace(S.questOffer.quest.giver);
+}
+
 function eggActivate() {
   if (EGG.active) return;
   EGG.active = true;
   EGG.totalSecs = 0;
   EGG.startTime = Date.now();
   document.body.classList.add('egg');
+  ladies = true;
+  redrawPeople();
   $('btn-ilost').hidden = false;
 }
 

@@ -659,6 +659,8 @@ body.egg .card.gambit { --card: #6b2250; --tint: #ffb0dc; }
 body.egg .shop-item { background: #40294e; }
 body.egg .btn[disabled] { background: #4a3a52; }
 body.egg .btn-plain { color: #f5e3d2; box-shadow: inset 0 -4px 0 #35203f; }
+body.egg .npc.leech { --w: calc(var(--tile-size, 44px) * 1.08); }
+body.egg .portrait { background: #b59ad0; }
 body.egg #menu { background: linear-gradient(#2b1838, #6b2f4a 55%); }
 body.egg .artifact-chip { background: #6a4a80; }
 
