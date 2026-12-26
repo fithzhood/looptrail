@@ -321,35 +321,22 @@ body.capacitor #hud { padding-top: calc(max(env(safe-area-inset-top, 0px), 24px)
 /* a ring on the ground marks the figure you steer */
 #player-token .ground { fill: var(--gold); opacity: 1; stroke: var(--ink); stroke-width: 3; }
 
-.torso, .head, .arm-f, .arm-b, .leg-f, .leg-b, .eyes, .coin, .wheel, .flame { transform-box: fill-box; }
-.torso { transform-origin: 50% 100%; animation: breathe 2.4s ease-in-out infinite; }
+.torso { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(1.02, .97); } }
-.eyes { transform-origin: 50% 50%; animation: blink 4.3s infinite; }
-@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.1); } }
-.npc:nth-child(2n) .torso, .npc:nth-child(2n) .eyes { animation-delay: -1.3s; }
-.npc:nth-child(3n) .torso, .npc:nth-child(3n) .eyes { animation-delay: -.6s; }
-.wheel { transform-origin: 50% 50%; animation: spin 1.6s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.sparks { animation: spark .5s steps(2) infinite; }
-@keyframes spark { 50% { opacity: 0; } }
-.flame { transform-origin: 50% 100%; animation: flicker .7s ease-in-out infinite alternate; }
-@keyframes flicker { to { transform: scale(.85, 1.12); } }
-.npc.merchant .coin { transform-origin: 50% 50%; animation: flip 3s ease-in-out infinite; }
-@keyframes flip { 0%, 70%, 100% { transform: none; } 85% { transform: scaleX(.15); } }
+.npc:nth-child(2n) .torso { animation-delay: -1.3s; }
+.npc:nth-child(3n) .torso { animation-delay: -.6s; }
 
-.leg-f, .leg-b { transform-origin: 40% 0; }
 .walking .fig { animation: bounce .19s ease-in-out infinite; }
 .walking.left .fig { animation-name: bounce-left; }
 @keyframes bounce { 50% { transform: translateY(-14%); } }
 @keyframes bounce-left { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) translateY(-14%); } }
-.walking .leg-f { animation: stride .38s ease-in-out infinite; }
-.walking .leg-b { animation: stride .38s ease-in-out -.19s infinite; }
-@keyframes stride { 0%, 100% { transform: rotate(26deg); } 50% { transform: rotate(-26deg); } }
+.walking .torso { animation: waddle .38s ease-in-out infinite; }
+@keyframes waddle { 25% { transform: rotate(6deg); } 75% { transform: rotate(-6deg); } }
 .sailing .boat { display: block; }
-.sailing .leg-f, .sailing .leg-b { display: none; }
+.sailing .stand { display: none; }
+.sailing .torso { animation: rock .9s ease-in-out infinite; }
+@keyframes rock { 25% { transform: rotate(3deg); } 75% { transform: rotate(-3deg); } }
 
-.npc.assassin .eyes { animation: glare 1.4s ease-in-out infinite; }
-@keyframes glare { 50% { fill: #ff5a3c; } }
 .loaded .loot-peek { display: block; }
 .npc .loot, .npc .bubble {
   position: absolute;
@@ -503,7 +490,7 @@ body.pick-hand #hand-hint { font-size: 16px; font-weight: 600; }
 .stage .fig { width: 96px; flex: none; }
 .fig.cheer { animation: cheer .5s ease-in-out infinite alternate; }
 @keyframes cheer { to { transform: translateY(-11px); } }
-.fig.fallen { transform: rotate(-84deg) translate(-8px, 4px); }
+.stage .fig.fallen { width: 128px; }
 .fig.fallen .ground { display: none; }
 
 .shop-item {
