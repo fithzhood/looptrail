@@ -5,40 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-store">
 <title>Looptrail</title>
-<link rel="stylesheet" href="looptrail.css?v=24">
+<link rel="stylesheet" href="looptrail.css?v=25">
 </head>
 <body>
 
 <main id="game" hidden>
   <header id="hud">
-    <div class="hud-item" id="hud-board">Board 1</div>
-    <div class="hud-item" id="hud-turns">Turn 0</div>
-    <div class="hud-item hud-coins" id="hud-coins">🪙 0</div>
-    <div class="hud-item" id="hud-deck">Deck 0 · Disc 0</div>
+    <div class="hud-item" id="hud-board" title="Board"></div>
+    <div class="hud-item" id="hud-turns" title="Turn"></div>
+    <div class="hud-item hud-coins" id="hud-coins" title="Coins"></div>
+    <div class="hud-item" id="hud-deck" title="Deck and discard pile"></div>
   </header>
   <div id="objective-bar"></div>
   <div id="artifact-shelf"></div>
 
   <div id="board-wrap">
-    <div id="board"></div>
+    <div id="board">
     <div id="board-center">
-      <svg id="compass-rose" viewBox="0 0 100 100" aria-hidden="true">
-        <g fill="none" stroke="currentColor">
-          <circle cx="50" cy="50" r="34" stroke-width="1.6"/>
-          <circle cx="50" cy="50" r="28" stroke-width=".7"/>
-          <polygon points="50,8 92,50 50,92 8,50" stroke-width="1.4"/>
-          <polygon points="29,29 71,29 71,71 29,71" stroke-width=".9"/>
-          <circle cx="50" cy="50" r="4.5" stroke-width="1.4"/>
-          <line x1="50" y1="8" x2="50" y2="92" stroke-width=".5"/>
-          <line x1="8" y1="50" x2="92" y2="50" stroke-width=".5"/>
-        </g>
-      </svg>
       <div id="lap-dial" hidden>
-        <span id="lap-arrow">↻</span>
+        <span id="lap-arrow"></span>
         <span id="lap-count"></span>
         <span id="lap-label">to lap</span>
       </div>
       <div id="center-msg"></div>
+    </div>
     </div>
   </div>
 
@@ -49,12 +39,17 @@
 </main>
 
 <button id="btn-ilost" hidden>I lost</button>
-<input id="egg-file" type="file" accept=".zip" hidden>
+<input id="egg-file" type="file" accept=".zip" hidden><!--[riga]-->
 
 <div id="shop" class="overlay" hidden>
   <div class="panel">
-    <h2 class="panel-title">🛒 Merchant</h2>
-    <p class="panel-text small">Board-only purchases — coins are refunded and items returned when you complete this board.</p>
+    <div class="speaker">
+      <span data-face="merchant"></span>
+      <div>
+        <h2 class="panel-title">Merchant</h2>
+        <p class="panel-text small">Everything here is on loan: complete the board and you hand it back for a full refund.</p>
+      </div>
+    </div>
     <div id="shop-items"></div>
     <button id="btn-shop-close" class="btn">Leave</button>
   </div>
@@ -62,8 +57,13 @@
 
 <div id="forge" class="overlay" hidden>
   <div class="panel">
-    <h2 class="panel-title">The Whetstone</h2>
-    <p class="panel-text small">The grinder works for coin. Pick a service, then pick the card.</p>
+    <div class="speaker">
+      <span data-face="grinder"></span>
+      <div>
+        <h2 class="panel-title">The Whetstone</h2>
+        <p class="panel-text small">The grinder works for coin. Pick a service, then pick the card.</p>
+      </div>
+    </div>
     <div id="forge-items"></div>
     <button id="btn-forge-close" class="btn btn-plain">Walk on by</button>
   </div>
@@ -71,8 +71,13 @@
 
 <div id="quest" class="overlay" hidden>
   <div class="panel">
-    <h2 class="panel-title">★ Quest</h2>
-    <p id="quest-text" class="panel-text"></p>
+    <div class="speaker">
+      <span id="quest-face"></span>
+      <div>
+        <h2 class="panel-title">Quest</h2>
+        <p id="quest-text" class="panel-text"></p>
+      </div>
+    </div>
     <div class="btn-row">
       <button id="btn-quest-accept" class="btn">Accept</button>
       <button id="btn-quest-decline" class="btn btn-plain">Not now</button>
@@ -93,6 +98,7 @@
 
 <div id="result" class="overlay" hidden>
   <div class="panel">
+    <div id="result-art" class="stage"></div>
     <h2 id="result-title" class="panel-title"></h2>
     <p id="result-text" class="panel-text"></p>
     <button id="btn-result" class="btn btn-big"></button>
@@ -101,6 +107,7 @@
 
 <div id="reward" class="overlay" hidden>
   <div class="panel">
+    <div id="reward-art" class="stage"></div>
     <h2 id="reward-title" class="panel-title"></h2>
     <p id="reward-text" class="panel-text small"></p>
     <div id="reward-items"></div>
@@ -118,6 +125,7 @@
   </div>
 </div>
 
+<!--[via]-->
 <div id="egg-loading" hidden>
   <div id="egg-load-row">
     <span id="egg-load-title">Loading collection…</span>
@@ -142,23 +150,32 @@
   </div>
 </div>
 
+<!--[fine]-->
 <div id="menu" class="overlay">
-  <div class="panel menu-panel">
+  <svg id="menu-land" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g stroke="#567a3c" stroke-width="2" stroke-linejoin="round">
+      <path d="M-20 170L40 92l26 30 30-44 62 92z" fill="#a9b9b4" stroke="#7d918b"/><path d="M250 170l56-70 22 24 30-36 70 82z" fill="#a9b9b4" stroke="#7d918b"/>
+      <path d="M96 78l-13.6 20 7-3 6 5 7-6 7.5 3zM358 88l-15 18 7-3 7 5 7-6 9 4zM40 92l-12 15.600 6-2 6 4 5-5 5 2zM306 100l-11 13.700 6-2 5 4 5-5 5 1z" fill="#fff" stroke="none"/>
+      <path d="M-20 172q90-44 190-14t250-16v170H-20z" fill="#bcd685"/>
+      <path d="M-20 214q120-36 230-8t210-14v120H-20z" fill="#a5c566"/>
+      <path d="M-20 262q110-34 220-12t220-10v26q-110-16-216 8t-224 14z" fill="#e6cb8d" stroke="#a07a45"/>
+    </g>
+  </svg>
+  <div class="menu-panel">
     <h1 class="logo">Looptrail</h1>
-    <p class="tagline">A little roguelike board game.<br>Draw a card, pick a direction, ride the loop.</p>
+    <p class="tagline">Draw a card, pick a direction, ride the loop.</p>
+    <div id="menu-cast"></div>
     <div class="howto">
-      <p>🂠 Draw 1, play 1 — a card moves you its value in either direction around the loop.</p>
-      <p>🎯 Finish each board's objective before the turns run out.</p>
-      <p>🪙 Never let your coins drop below zero.</p>
-      <p>🏆 Clear a board to claim a reward and ride on — 10 boards, then the endless trail.</p>
+      <p><span data-ico="deck"></span>Draw one, play one. A card moves you its number either way round the loop, unless its arrow says otherwise.</p>
+      <p><span data-ico="target"></span>Meet each board's objective before the turns run out.</p>
+      <p><span data-ico="coin"></span>Drop below zero coins and the run is over.</p>
+      <p><span data-ico="trophy"></span>Clear a board to buy a reward. After ten boards the trail never ends.</p>
     </div>
+    <button id="btn-start" class="btn btn-big">Start run</button>
     <p id="menu-best" class="menu-best" hidden></p>
-    <button id="btn-start" class="btn btn-big">Start Run</button>
-    <p class="credits">Icons by Lorc, Delapouite and Faithtoken —
-      <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, CC BY 3.0</p>
   </div>
 </div>
 
-<script src="looptrail.js?v=24"></script>
+<script src="looptrail.js?v=25"></script>
 </body>
 </html>
