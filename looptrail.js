@@ -2460,6 +2460,19 @@ function renderAll() {
 if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
   document.body.classList.add('capacitor');
 }
+// Android can enlarge every font in the app. Text that is read should follow;
+// numbers painted on cards, tiles and the title must keep to their drawing.
+function measureZoom() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;font-size:100px;line-height:1';
+  probe.textContent = 'x';
+  document.body.appendChild(probe);
+  const zoom = probe.offsetHeight / 100 || 1;
+  probe.remove();
+  document.documentElement.style.setProperty('--zoom', zoom);
+  document.documentElement.style.setProperty('--ease', Math.min(zoom, 1.1));
+}
+measureZoom();
 function renderMenu() {
   $('menu-cast').innerHTML = ['courier', 'merchant', 'player', 'broker', 'thief'].map(n => figure(n)).join('');
   document.querySelectorAll('[data-face]').forEach(el => { el.innerHTML = portrait(el.dataset.face); });
